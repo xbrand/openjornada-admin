@@ -28,6 +28,16 @@ RUN npm run build
 # Production stage
 FROM node:20-alpine AS runner
 
+# Apply every available security update to the base image.
+#
+# The "node:20-alpine" tag is a moving target, so an image built months ago
+# freezes whatever the Alpine repositories offered at that moment. The
+# published image had shipped zlib 1.3.2-r0, which is affected by
+# CVE-2026-4738 (out-of-bounds write in zlib, critical).
+# Upgrading here guarantees the rebuilt image carries the patched packages
+# regardless of when the base image was published.
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 # Set environment to production
